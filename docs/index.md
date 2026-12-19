@@ -1,173 +1,114 @@
 ---
-title: Ultron
-description: Personal AI, On Personal Devices
+title: ULTRON MARK 90
+description: Local-first multimodal AI assistant for desktop and browser
 search:
   boost: 2
 hide:
   - navigation
 ---
 
-# Personal AI, On Personal Devices
+# ULTRON MARK 90
 
 <p class="hero-tagline">
-Ultron is a research framework for composable, on-device AI systems.
-Build personal AI that runs on your hardware. Cloud APIs are optional.
+A local-first multimodal AI assistant with voice, a desktop neural orb, browser HUD,
+agent orchestration, local/cloud model routing, memory and permissioned tools.
 </p>
 
 <div class="grid cards" markdown>
 
--   :material-image-multiple:{ .lg .middle } **See what people use it for**
+-   :material-microphone:{ .lg .middle } **Voice-first assistant**
 
     ---
 
-    A gallery of real setups — morning briefs that summarize your overnight Slack and email, a Discord companion that knows your calendar, a code reviewer that works at 30,000 feet. Outcome-first, with links to the docs that explain how to build each one.
+    Offline wake-word detection, local speech recognition, speech output and a desktop orb/HUD.
 
-    [:octicons-arrow-right-24: Browse the Showcase](showcase/index.md)
+    [:octicons-arrow-right-24: PC Voice Assistant Setup](getting-started/voice-assistant.md)
+
+-   :material-robot:{ .lg .middle } **Composable agent framework**
+
+    ---
+
+    OpenJarvis-derived agents, inference engines, tools, memory backends, skills, connectors and learning/evaluation primitives.
+
+    [:octicons-arrow-right-24: Architecture](architecture/overview.md)
+
+-   :material-shield-check:{ .lg .middle } **Local-first safety**
+
+    ---
+
+    Loopback defaults, secret redaction, guardrails, action logging and explicit approval gates for side effects.
+
+    [:octicons-arrow-right-24: Security architecture](architecture/security.md)
 
 </div>
 
 ---
 
-## Why Ultron?
+## What ULTRON can do
 
-Personal AI agents are exploding in popularity, but nearly all of them still route intelligence through cloud APIs. Your "personal" AI continues to depend on someone else's server. At the same time, our [Intelligence Per Watt](https://www.intelligence-per-watt.ai/) research showed that local language models already handle 88.7% of single-turn chat and reasoning queries, with intelligence efficiency improving 5.3× from 2023 to 2025. The models and hardware are increasingly ready. What has been missing is the software stack to make local-first personal AI practical.
+| Area | Included subsystems |
+|---|---|
+| Voice | Local wake word, speech-to-text, speech output, listener coordination |
+| Desktop | Windows tray, floating neural orb, system and application tools |
+| HUD | React/TypeScript chat, streaming, orb states, settings, telemetry and memory/agent panels |
+| Models | Ollama local inference, optional cloud engines and OmniRoute routing |
+| Agents | Simple chat, orchestration, ReAct, code agents, research and scheduled agents |
+| Tools | Browser, files, clipboard, system utilities, reminders, search and integrations |
+| Memory | SQLite/FTS5, BM25, vector and hybrid backends when dependencies are installed |
+| Security | Secret redaction, guardrails, approval queue, local API origin/host validation and audit logging |
 
-Ultron is that stack. It is a framework for local-first personal AI, built around three core ideas: shared primitives for building on-device agents; evaluations that treat energy, FLOPs, latency, and dollar cost as first-class constraints alongside accuracy; and a learning loop that improves models using local trace data. The goal is simple: make it possible to build personal AI agents that run locally by default, calling the cloud only when truly necessary. Ultron aims to be both a research platform and a production foundation for local AI, in the spirit of PyTorch.
-
----
-
-## Get Started
-
-=== "Browser App"
-
-    Run the full chat UI locally with one script:
-
-    ```bash
-    git clone https://github.com/codeWithNitish01/OpenUltron.git
-    cd OpenUltron
-    ./scripts/quickstart.sh
-    ```
-
-    This installs dependencies, starts Ollama + a local model, launches the backend
-    and frontend, and opens `http://localhost:5173` in your browser.
-
-    Also see the [PC Voice Assistant & Agent Setup](getting-started/voice-assistant.md) guide for a non-interactive setup path.
-
-=== "Desktop App"
-
-    The desktop app is a native window for the Ultron UI.
-    The backend (Ollama + inference) runs on your machine — start it first, then open the app.
-
-    **Step 1.** Start the backend:
-
-    ```bash
-    git clone https://github.com/codeWithNitish01/OpenUltron.git
-    cd OpenUltron
-    ./scripts/quickstart.sh
-    ```
-
-    **Step 2.** Download and open the desktop app:
-
-    [Download for macOS](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Ultron_universal.dmg){ .md-button .md-button--primary }
-
-    Also available for [Windows](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Ultron_x64-setup.exe), [Linux (DEB)](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Ultron_amd64.deb), and [Linux (RPM)](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Ultron_x86_64.rpm). See the [Downloads](downloads.md) page for details.
-
-    The app connects to `http://localhost:8000` automatically.
-
-    !!! warning "macOS first launch"
-
-        Run `xattr -cr /Applications/Ultron.app` if the app shows as "damaged".
-
-=== "Python SDK"
-
-    ```python
-    from ultron import Ultron
-
-    j = Ultron()                              # auto-detect engine
-    response = j.ask("Explain quicksort.")
-    print(response)
-    ```
-
-    For more control, use `ask_full()` to get usage stats, model info, and tool results:
-
-    ```python
-    result = j.ask_full(
-        "What is 2 + 2?",
-        agent="orchestrator",
-        tools=["calculator"],
-    )
-    print(result["content"])       # "4"
-    print(result["tool_results"])  # [{tool_name: "calculator", ...}]
-    ```
-
-=== "CLI"
-
-    ```bash
-    ultron ask "What is the capital of France?"
-
-    ultron ask --agent orchestrator --tools calculator "What is 137 * 42?"
-
-    ultron serve --port 8000
-
-    ultron memory index ./docs/
-    ultron memory search "configuration options"
-    ```
+Optional providers, integrations and desktop permissions require setup. Review the privacy and security information before connecting personal accounts or enabling PC actions.
 
 ---
 
-## Five Primitives for Personal AI
+## Get started
 
-Ultron is built around five composable layers. Each has a clean interface and can be swapped independently.
+The repository is private. Make sure your Git client is authenticated with an account that has access, then clone the source:
 
-1. **Intelligence** — Pick a model, or let Ultron pick one for your hardware. Manages the full catalog of local models across providers.
-2. **Engine** — The inference runtime: [Ollama](https://ollama.com), [vLLM](https://github.com/vllm-project/vllm), [SGLang](https://github.com/sgl-project/sglang), [llama.cpp](https://github.com/ggerganov/llama.cpp), cloud APIs, and more. Auto-detects your hardware and recommends the best fit.
-3. **Agents** — Multi-step reasoning with tool use. Eight built-in agent types from simple chat to orchestrated workflows.
-4. **Tools & Memory** — Web search, calculator, file I/O, code interpreter, retrieval, persistent local state, and any external MCP server.
-5. **Learning** — Your AI gets better over time. Every interaction generates traces that drive automatic improvements to model weights, prompts, and agent behavior.
+```bash
+git clone https://github.com/cypherpheonix07-lang/Ultron-Mark-90.git
+cd Ultron-Mark-90
+uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser
+cd frontend && npm ci && cd ..
+```
+
+Optional local model setup:
+
+```bash
+ollama pull qwen3.5:2b
+uv run ultron init --engine ollama --no-download --no-analytics --force
+uv run ultron doctor
+```
+
+Launch the browser HUD:
+
+```bash
+uv run ultron gui
+```
+
+Open http://localhost:5173/ultron.
+
+For the native Windows orb, use:
+
+```powershell
+.venv\Scripts\pythonw.exe -m ultron.ultron_desktop --open
+```
+
+See [Installation](getting-started/installation.md) and [PC Voice Assistant & Agent Setup](getting-started/voice-assistant.md) for complete steps.
 
 ---
 
-## Key Features
+## Architecture at a glance
 
-<div class="grid cards" markdown>
+ULTRON MARK 90 retains the imported OpenUltron/OpenJarvis five-primitive framework:
 
--   **10+ Engine Backends**
+1. **Intelligence** — model catalog, model identity and hardware-aware model selection.
+2. **Engine** — common inference interface for Ollama, cloud APIs and supported local inference runtimes.
+3. **Agents** — pluggable agents for simple chat, tool orchestration, research and persistent workflows.
+4. **Tools and Memory** — permissioned tool adapters, local knowledge storage, document ingestion and retrieval.
+5. **Learning** — traces, evaluation and policies that can improve routing and agent configurations.
 
-    ---
-
-    [Ollama](https://ollama.com), [vLLM](https://github.com/vllm-project/vllm), [SGLang](https://github.com/sgl-project/sglang), [llama.cpp](https://github.com/ggerganov/llama.cpp), [MLX](https://github.com/ml-explore/mlx), [Exo](https://github.com/exo-explore/exo), [LiteLLM](https://github.com/BerriAI/litellm), cloud (OpenAI/Anthropic/Google), and more. Same `InferenceEngine` interface, swap freely.
-
--   **Automated Workflows**
-
-    ---
-
-    Cron-based agents that monitor, summarize, and act. Code review, email triage, research digests — running 24/7 on your hardware.
-
--   **Hardware-Aware**
-
-    ---
-
-    Auto-detects GPU vendor, model, and VRAM. Recommends the optimal engine for your hardware.
-
--   **Offline-First**
-
-    ---
-
-    All core functionality works without a network connection. Cloud APIs are optional extras.
-
--   **OpenAI-Compatible API**
-
-    ---
-
-    `ultron serve` starts a FastAPI server with SSE streaming. Drop-in replacement for OpenAI clients.
-
--   **Energy & Cost Tracking**
-
-    ---
-
-    Built-in telemetry for GPU power draw, token costs, and latency. See exactly what each query costs in watts and dollars.
-
-</div>
+The assistant voice/HUD layer builds on top of those framework primitives. See [Architecture Overview](architecture/overview.md) and [Specialist Role Mapping](agents/AGENT_ROLE_MAPPING.md).
 
 ---
 
@@ -179,69 +120,68 @@ Ultron is built around five composable layers. Each has a clean interface and ca
 
     ---
 
-    Install Ultron, configure your first engine, and run your first query.
+    Install the backend, frontend, local model and voice assistant.
 
 -   **[User Guide](user-guide/cli.md)**
 
     ---
 
-    CLI, Python SDK, and guides for [Morning Digest](user-guide/morning-digest.md), [Deep Research](user-guide/deep-research.md), [Code Assistant](user-guide/code-assistant.md), [Scheduled Monitor](user-guide/scheduled-monitor.md), [Simple Chat](user-guide/chat-simple.md), [Evaluations](user-guide/evaluations.md), agents, memory, tools, and telemetry.
+    CLI, Python SDK, agents, memory, tools, integrations and telemetry.
 
 -   **[Architecture](architecture/overview.md)**
 
     ---
 
-    Five-primitive design, registry pattern, query flow, and cross-cutting learning.
+    Framework primitives, registries, inference, agents, memory and learning.
 
 -   **[API Reference](api-reference/ultron/index.md)**
 
     ---
 
-    Auto-generated reference for every module.
+    API and module documentation generated from the source tree.
 
--   **[Deployment](deployment/docker.md)**
+-   **[Security](architecture/security.md)**
 
     ---
 
-    Docker, systemd, launchd. GPU-accelerated container images.
+    Guardrails, secret redaction, approval gates and local-service boundaries.
 
 -   **[Development](development/contributing.md)**
 
     ---
 
-    Contributing guide, extension patterns, roadmap, and changelog.
+    Contributing, extension patterns, tests and project maintenance.
 
 </div>
 
-## Research
+---
 
-OpenJarvis is part of [Intelligence Per Watt](https://www.intelligence-per-watt.ai/), a research initiative studying the efficiency of on-device AI systems. Developed at [Hazy Research](https://hazyresearch.stanford.edu/) and the [Scaling Intelligence Lab](https://scalingintelligence.stanford.edu/) at [Stanford SAIL](https://ai.stanford.edu/).
+## Provenance and credits
 
-Read the [blog post](https://openjarvis.stanford.edu/) for the full research motivation, architecture details, and experimental results.
+ULTRON MARK 90 is a derivative of **OpenUltron**, which itself builds on **[OpenJarvis](https://github.com/open-jarvis/OpenJarvis)**. The imported Apache-2.0 LICENSE, upstream NOTICE and full imported Git history are retained in this repository.
 
-## Citation
+OpenJarvis is developed by the OpenJarvis authors at Stanford's Hazy Research and Scaling Intelligence Lab as part of the Intelligence Per Watt research initiative. See the [OpenJarvis project](https://openjarvis.stanford.edu/) and the paper [OpenJarvis: Personal AI, On Personal Devices](https://arxiv.org/abs/2605.17172).
+
+The upstream OpenUltron voice, HUD, tool and desktop implementation is retained in the imported source tree. An additional camera-independent gesture-classification adaptation is separately attributed in `NOTICE` and `licenses/JARVIS-ULTRA-MIT.txt`.
+
+ULTRON MARK 90 is an independent project and is not affiliated with or endorsed by the OpenJarvis authors, Stanford University, NVIDIA, OpenRouter or OmniRoute.
+
+## Research citation
+
+If you use the OpenJarvis framework in research, cite the original paper:
 
 ```bibtex
 @misc{saadfalcon2026openjarvispersonalaipersonal,
-      title={OpenJarvis: Personal AI, On Personal Devices}, 
-      author={Jon Saad-Falcon and Avanika Narayan and Robby Manihani and Tanvir Bhathal and Herumb Shandilya and Hakki Orhun Akengin and Gabriel Bo and Andrew Park and Matthew Hart and Caia Costello and Chuan Li and Christopher Ré and Azalia Mirhoseini},
-      year={2026},
-      eprint={2605.17172},
-      archivePrefix={arXiv},
-      primaryClass={cs.LG},
-      url={https://arxiv.org/abs/2605.17172}, 
+  title={OpenJarvis: Personal AI, On Personal Devices},
+  author={Jon Saad-Falcon and Avanika Narayan and Robby Manihani and Tanvir Bhathal and Herumb Shandilya and Hakki Orhun Akengin and Gabriel Bo and Andrew Park and Matthew Hart and Caia Costello and Chuan Li and Christopher Ré and Azalia Mirhoseini},
+  year={2026},
+  eprint={2605.17172},
+  archivePrefix={arXiv},
+  primaryClass={cs.LG},
+  url={https://arxiv.org/abs/2605.17172}
 }
 ```
 
-## Sponsors
+## Distribution status
 
-<p>
-  <a href="https://www.laude.org/">Laude Institute</a> &bull;
-  <a href="https://datascience.stanford.edu/marlowe">Stanford Marlowe</a> &bull;
-  <a href="https://cloud.google.com/">Google Cloud Platform</a> &bull;
-  <a href="https://lambda.ai/">Lambda Labs</a> &bull;
-  <a href="https://ollama.com/">Ollama</a> &bull;
-  <a href="https://research.ibm.com/">IBM Research</a> &bull;
-  <a href="https://hai.stanford.edu/">Stanford HAI</a>
-</p>
-
+The repository is private. Public GitHub Pages documentation, signed desktop installers and public release artifacts have not been published for this clone. Build from source using the guides above.

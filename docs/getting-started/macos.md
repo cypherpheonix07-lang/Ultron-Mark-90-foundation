@@ -1,26 +1,47 @@
-# macOS Install
+# macOS Setup
 
-```bash
-curl -fsSL https://codeWithNitish01.github.io/OpenUltron/install.sh | bash
-```
-
-Works on Intel and Apple Silicon. The installer auto-detects your CPU/GPU.
+ULTRON MARK 90 runs its Python backend, CLI and browser HUD on macOS. The floating Windows orb and some PC-control tools are platform-specific and are not available in the same form on macOS.
 
 ## Prerequisites
 
-If you've never run `git` or `curl` on this Mac, macOS will prompt you to install the Xcode Command Line Tools the first time you run them. Accept the prompt; that gives you both.
+- macOS on Intel or Apple Silicon
+- Python 3.11–3.13
+- Git and Xcode Command Line Tools
+- `uv`
+- Node.js 22+ and npm 11.19.x
+- Ollama (optional)
 
-If you'd rather pre-install:
+Install Xcode Command Line Tools if needed:
 
 ```bash
 xcode-select --install
 ```
 
-## Apple Silicon notes
+## Install
 
-- The installer picks `mlx` as the recommended engine via the standard hardware-detect path, but the foreground default is still Ollama for compatibility. Switch later with `ultron init --force` and pick `mlx` if you've installed `mlx-lm`.
-- Unified memory is reported as "VRAM" by the installer — that's intentional; on Apple Silicon, system RAM is what GPU-accelerated models can use.
+The repository is private. Configure Git authentication for an account with access, then clone it:
 
-## See also
+```bash
+git clone https://github.com/cypherpheonix07-lang/Ultron-Mark-90.git
+cd Ultron-Mark-90
+uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser
+cd frontend && npm ci && cd ..
+```
 
-- [Full installer reference](install.md)
+Optional local inference:
+
+```bash
+ollama pull qwen3.5:2b
+uv run ultron init --engine ollama --no-download --no-analytics --force
+```
+
+## Run
+
+```bash
+uv run ultron doctor
+uv run ultron gui
+```
+
+Open http://localhost:5173/ultron.
+
+See [PC Voice Assistant & Agent Setup](voice-assistant.md) for model-provider and speech configuration.

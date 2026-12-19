@@ -1,34 +1,41 @@
-# WSL2 Install
+# WSL2 Setup
 
-Ultron on Windows installs two ways: **WSL2** (this page — the
-recommended path; identical to native Linux) or **[native Windows
-(advanced)](windows-native.md)** (Phase-1; PowerShell installer, no
-WSL2 / no Docker). Pick WSL2 for the smoothest experience.
+WSL2 provides a Linux environment on Windows for the ULTRON MARK 90 CLI, API and browser HUD. The full Windows desktop orb and native PC-control integrations are better tested in native Windows.
 
-## One-time WSL setup
+## 1. Install WSL2
 
-In an admin PowerShell:
+From an elevated PowerShell:
 
 ```powershell
-wsl --install
+wsl --install -d Ubuntu-24.04
 ```
 
-Then open the Ubuntu (or Debian) shell that gets installed.
+Open the Ubuntu terminal after setup completes.
 
-## Install Ultron
+## 2. Install prerequisites
+
+Install Git, curl and build tools using apt, then install Python 3.11–3.13, `uv`, Node.js 22+ and npm 11.19.x. Install Ollama in the environment where you intend to run local models.
+
+## 3. Clone and install
+
+The repository is private. Configure Git authentication in the WSL environment for an account with access:
 
 ```bash
-curl -fsSL https://codeWithNitish01.github.io/OpenUltron/install.sh | bash
+git clone https://github.com/cypherpheonix07-lang/Ultron-Mark-90.git
+cd Ultron-Mark-90
+uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser
+cd frontend && npm ci && cd ..
 ```
 
-About 3 minutes. Type `ultron` to start.
+## 4. Run
 
-## WSL-specific notes
+```bash
+ollama pull qwen3.5:2b
+uv run ultron init --engine ollama --no-download --no-analytics --force
+uv run ultron doctor
+uv run ultron gui
+```
 
-- The installer detects WSL via `/proc/sys/kernel/osrelease` and uses `nohup ollama serve &` instead of systemd to start the Ollama daemon (WSL2 doesn't ship systemd by default).
-- The first time you run `ultron`, the WSL kernel may show a "process running in background" notification — that's the bg-orchestrator detaching. It's expected.
-- Models are stored in WSL's filesystem (`~/.openjarvis/`), not your Windows drive. To free up space later: `ultron-uninstall` removes everything.
+Open http://localhost:5173/ultron from Windows.
 
-## See also
-
-- [Full installer reference](install.md)
+Models and configuration are stored in the WSL Linux filesystem under the Linux user's home directory. See [PC Voice Assistant & Agent Setup](voice-assistant.md) for more details.

@@ -1,346 +1,171 @@
-<div align="center">
+# ULTRON MARK 90
 
-<img src="assets/ultron-banner.png" alt="Open Ultron: the glowing red neural orb next to the word ULTRON" width="820">
+**A local-first, multimodal AI assistant for desktop and browser — built on the imported OpenUltron codebase.**
 
-# Open Ultron
-
-### Your own voice AI assistant, running on your PC, for $0.
-
-Say **"Ultron"**. Ask anything. Get a spoken answer in under a second.<br>
-Free cloud models when they're faster, a local model when you're offline, and your data stays on your machine.
-
-[![Stars](https://img.shields.io/github/stars/codeWithNitish01/OpenUltron?style=social)](https://github.com/codeWithNitish01/OpenUltron/stargazers)
+[![CI](https://github.com/cypherpheonix07-lang/Ultron-Mark-90/actions/workflows/ci.yml/badge.svg)](https://github.com/cypherpheonix07-lang/Ultron-Mark-90/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%E2%80%933.13-blue)](pyproject.toml)
-[![Local-first](https://img.shields.io/badge/local--first-127.0.0.1%20only-red)](#privacy-and-security)
-[![Built on OpenJarvis](https://img.shields.io/badge/built%20on-OpenJarvis%20(Stanford)-8c1515)](https://github.com/open-jarvis/OpenJarvis)
 
-[Quick start](#1-install) · [Free API keys](#3-free-nvidia-nemotron-api-key) · [Local LLM](#2-local-llm-ollama) · [Privacy](#privacy-and-security) · [Credits](#credits-openjarvis) · [Support](#support-ultron)
+> **Project status:** the complete OpenUltron Git history and source tree have been imported into this private repository. The project includes a Python agent framework, voice assistant, local/cloud inference routing, tool execution and approvals, a React HUD, and a Tauri desktop shell. Run the setup and CI instructions below on the target machine before treating a particular hardware configuration as verified.
 
-<img src="assets/ultron-demo.gif" alt="The Ultron neural orb moving through its states: idle, wake word, listening, thinking (easy, normal, hard), using a tool, speaking, done and error" width="560">
+## A–Z System Directory
 
-</div>
+### A — Architecture
+ULTRON MARK 90 keeps the OpenUltron architecture: a Python backend built on the OpenJarvis framework, inference-engine adapters, specialist agents, typed tools, memory/storage backends, a local API server, a React HUD, and a Tauri desktop shell. The product name is updated, while the upstream Python module and Rust-extension names are retained for compatibility.
 
-> **Standing on the shoulders of giants.** Open Ultron is built on **[OpenJarvis](https://github.com/open-jarvis/OpenJarvis)**, the local-first personal AI framework by **Jon Saad-Falcon, Avanika Narayan and the team at Stanford's [Hazy Research](https://hazyresearch.stanford.edu/) and [Scaling Intelligence Lab](https://scalingintelligence.stanford.edu/)** ([paper](https://arxiv.org/abs/2605.17172) · [project site](https://openjarvis.stanford.edu/)). All of the agent, memory, skills and eval machinery is theirs. Ultron adds the voice assistant on top. Please go star **[their repo](https://github.com/open-jarvis/OpenJarvis)** too. Full credits [below](#credits-openjarvis).
+### B — Backend and API
+The backend is under `src/ultron/`. It includes the CLI, agent runtime, inference engines, memory, security, speech, server routes, channels, connectors and tools. The FastAPI server binds to loopback by default. The documented local health endpoint is `GET http://127.0.0.1:8000/health`; the server also exposes versioned routes for chat, actions, approvals, system control and related features.
 
----
+### C — CLI and Configuration
+The `ultron` CLI supports interactive chat, model and agent selection, tool-enabled requests, memory indexing, server startup, diagnostics, presets and scheduled tasks. Main configuration is stored outside the repository at `~/.openjarvis/config.toml`; optional provider secrets belong in `~/.openjarvis/cloud-keys.env`. Do not put keys in source files, frontend variables or Git history.
 
-## Why Ultron?
+### D — Desktop App
+The Windows desktop assistant includes a tray process and a floating neural orb. The Tauri frontend provides a native desktop window and settings surface. The full orb and PC-control experience is documented for Windows 10/11; the browser HUD, CLI and server are also designed to run on macOS and Linux. Native packaging and hardware-specific behavior must be tested on the machine where they will be used.
 
-Most "personal" assistants send every word you say to someone else's server and charge you monthly for it. Ultron flips that:
+### E — Execution, Approvals and Tools
+The tool system includes browser, file, clipboard, media, PC-control, reminders, calendar, email-draft, weather, search, memory and other adapters. Side-effecting actions are designed to pass approval gates before execution. Tool execution also has typed schemas, capability checks, timeouts and output limits. Digest audio is fetched through the authenticated API helper, and object URLs are cleaned up when the player unmounts. Do not disable confirmation gates for convenience.
 
-| | Typical cloud assistant | **Open Ultron** |
-|---|---|---|
-| Cost | Subscription | **Free** (NVIDIA + OpenRouter free tiers, or 100% local) |
-| Wake word + speech-to-text | In the cloud | **On your CPU, offline** |
-| Works offline | No | **Yes**, falls back to Ollama automatically |
-| Screen reading | Uploads screenshots | **Local vision model**, screenshots never leave |
-| Your name / identity | Sent to the model | **Kept on your PC**, swapped in after the reply |
-| Risky actions (send email, shutdown) | Often just happen | **Held until you say "yes"** |
-| Open source | No | **Apache 2.0** |
+### F — Frontend
+The HUD lives in `frontend/` and uses React 19, TypeScript, Vite, Tailwind CSS, Motion, Zustand, Recharts and Lucide React. It includes chat, streaming, audio playback, microphone controls, settings, dashboards, memory browsing, agent panels and the visual orb. The package lockfile is committed; use `npm ci` for repeatable setup.
 
-## Features
+### G — Gesture Classification
+A camera-independent landmark classifier has been added at `src/ultron/vision/gesture_classifier.py`. It classifies 21 supplied hand landmarks into a small set of gesture labels. It does **not** open a webcam, capture frames, request camera permission or trigger PC actions. Live camera acquisition and UI controls must be added as a separate opt-in feature. Its MIT attribution and license are recorded in `NOTICE` and `licenses/JARVIS-ULTRA-MIT.txt`.
 
-- 🎙️ **Hands-free voice.** Offline "Ultron" wake word + faster-whisper speech-to-text, a deep metallic voice (Edge neural TTS, or fully offline SAPI).
-- 🔴 **Floating orb + holographic HUD.** An always-on-top neural orb on your desktop, and a full-screen sci-fi HUD with live transcript at `/ultron`.
-- 🧠 **A neural orb that shows its work.** The HUD's core is a live WebGL2 dust cloud: it ripples as you talk, folds tighter the harder Ultron thinks, spins two rings while a tool runs and pulses as it speaks. Open `/ultron?orbdemo` to tour every state; Settings → Core switches back to the classic sphere.
-- ⚡ **Sub-second replies.** Instant local path for time, volume, media, brightness, lock and app launching (~0.1 s, no model call). Cloud replies stream sentence by sentence.
-- 🆓 **Free cloud brain.** NVIDIA Nemotron + OpenRouter `:free` models through [OmniRoute](https://github.com/cheaper-inference/OmniRoute), with automatic fallback between them.
-- 🏠 **Local fallback.** Any [Ollama](https://ollama.com) model (default `qwen3.5:2b`, runs on a 4 GB GPU).
-- 🧰 **Real tools.** Weather, web search, reminders + morning brief, Google Calendar, Gmail (read + draft), memory, files, clipboard, media keys, open/close apps, browser automation, "what's on my screen".
-- 📱 **Telegram bot.** Text or voice notes in, voice replies out, locked to your own chat.
-- 🛡️ **Safety built in.** Secret/OTP/card redaction before anything reaches a model, approval gates on side effects, an action log, CSRF + DNS-rebinding protection.
-- 🧪 **The whole OpenJarvis framework.** Agents, skills, presets, memory backends, evals and the learning loop are all still here via the `ultron` CLI.
+### H — Hardware and Energy Telemetry
+The framework includes host and model telemetry, energy/latency measurement, cost comparison and trace dashboards. GPU-specific metrics depend on the hardware and optional provider packages installed. A metric that is unavailable must remain unavailable; do not present simulated values as real telemetry.
 
----
+### I — Inference Providers
+Inference engines share a common interface. The source includes Ollama and additional local/cloud adapters such as vLLM, llama.cpp, SGLang and cloud API engines, depending on optional dependencies. OmniRoute can route requests between configured NVIDIA and OpenRouter models and a local Ollama fallback. Provider availability and free-tier limits can change; choose configured model IDs in the local routing configuration.
 
-## How it fits together
+### J — JARVIS and Agent Orchestration
+The conversational assistant layer is implemented through the Ultron server/brain and the OpenJarvis agent framework. Agent types include simple chat, tool orchestration, ReAct-style planning, code-agent integrations, research and persistent/scheduled agents. The agent loop guard limits repeated calls and helps detect tool-call cycles. The role mapping document relates the earlier NEXUS/JARVIS/FRIDAY-style concept names to the existing modules; those names are not twelve separate processes.
 
-```
- you ──voice──▶ orb / HUD ──▶ Ultron server (127.0.0.1:8000)
-                                   │
-                                   ├──▶ OmniRoute (127.0.0.1:20128) ──▶ NVIDIA Nemotron (free)
-                                   │                                 └─▶ OpenRouter :free models
-                                   └──▶ Ollama (127.0.0.1:11434) ── local fallback + vision
-```
+### K — Knowledge and Memory
+Memory supports document ingestion, chunking, embeddings and retrieval. Available storage backends include SQLite/FTS5, BM25, FAISS, ColBERT and hybrid retrieval, subject to optional dependencies. Memory tools allow the assistant to work with indexed knowledge. Index only data you are authorized to use and review retention settings before storing sensitive material.
 
-Everything listens on `127.0.0.1` only. Nothing is reachable from your network.
+### L — Local-First Privacy
+Wake-word detection and speech recognition are designed to run locally. Local Ollama inference can be used without a cloud provider. When a cloud model is configured, the chat text and any tool context sent to that provider leave the device; that is an explicit trade-off, not an offline mode. Review the provider and privacy settings before using personal or confidential information.
 
----
+### M — Multimodal Input
+The codebase supports audio input/output and image-bearing messages for vision-capable inference engines. Screen understanding uses a configured local vision model in the documented voice-assistant path. The separate gesture classifier accepts already-computed landmarks only. Camera and screen capture remain privacy-sensitive inputs and should be enabled only when the user deliberately starts that feature.
 
-## Requirements
+### N — Network Boundaries
+Local services default to loopback addresses: the Ultron API uses port 8000 and OmniRoute uses port 20128. Ollama commonly uses port 11434. Keep these services on `127.0.0.1`; do not expose them to a LAN or the public internet without adding and testing authentication, TLS, origin controls, pairing, revocation and audit logging.
 
-| | |
-|---|---|
-| OS | Windows 10/11 for the desktop orb and PC control. The server, CLI and HUD also run on macOS/Linux. |
-| Python | 3.11 – 3.13 |
-| [uv](https://docs.astral.sh/uv/getting-started/installation/) | Python package manager |
-| [Node.js](https://nodejs.org) 22+ | HUD frontend + OmniRoute |
-| [Ollama](https://ollama.com/download) | Local models (optional but recommended) |
-| [Rust](https://rustup.rs) | Only for the native extension (`--group desktop-native`) |
-| A microphone | For voice |
-
----
-
-## 1. Install
-
-> For a non-interactive / agent-driven PC voice-assistant setup checklist, see [`docs/getting-started/voice-assistant.md`](docs/getting-started/voice-assistant.md).
+### O — Ollama
+Ollama provides local inference and an offline fallback. The documented starter model is `qwen3.5:2b`:
 
 ```bash
-git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd OpenUltron
-uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser --group desktop-native
-cd frontend && npm install && cd ..
+ollama pull qwen3.5:2b
+ollama run qwen3.5:2b "Say hi in five words"
 ```
 
-Drop `--group desktop-native` if you do not have Rust installed; everything still works, a little slower.
+You can choose another installed model through the local configuration. Model size, response speed and vision support depend on available RAM/VRAM and the model itself.
 
----
+### P — Providers, Permissions and Presets
+Optional cloud providers include NVIDIA and OpenRouter through OmniRoute; optional local inference uses Ollama. The repository also includes presets such as `chat-simple`, `deep-research`, `code-assistant`, `scheduled-monitor` and morning-digest variants. Tools declare capabilities and risk; external or destructive operations should remain confirmation-gated. The project retains upstream-compatible `openjarvis` configuration paths and `openjarvis_rust` extension names.
 
-## 2. Local LLM (Ollama)
+### Q — Quick Start
+**Requirements:** Python 3.11–3.13, `uv`, Node.js 22+ with the project-pinned npm version, and optionally Ollama. Rust is optional unless you want to build the native extension.
 
-1. Install Ollama from [ollama.com/download](https://ollama.com/download) and start it.
-2. Pull the default fallback model (≈2 GB, runs on 4 GB VRAM or CPU):
+```bash
+git clone https://github.com/cypherpheonix07-lang/Ultron-Mark-90.git
+cd Ultron-Mark-90
 
-   ```bash
-   ollama pull qwen3.5:2b
-   ```
+uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser
+cd frontend && npm ci && cd ..
 
-3. Check it answers:
+# Optional local model
+ollama pull qwen3.5:2b
 
-   ```bash
-   ollama run qwen3.5:2b "Say hi in five words"
-   ```
-
-Want a different local model? Pull it and set `OMNIROUTE_LOCAL_FALLBACK=<model>` (step 5). The same model is used for "what's on my screen" unless you set `ULTRON_VISION_MODEL`.
-
-**Fully offline?** Skip steps 3–4. Ultron answers from Ollama whenever OmniRoute is unreachable. Expect slower replies (≈2–3 s to first word on a mid-range GPU vs. under 1 s on the cloud).
-
----
-
-## 3. Free NVIDIA Nemotron API key
-
-NVIDIA hosts Nemotron models for free (rate-limited) on its developer API.
-
-1. Go to **[build.nvidia.com](https://build.nvidia.com)** and sign in or create a free NVIDIA Developer account.
-2. Search for **Nemotron** and open a model page.
-3. Click **Get API Key** (sometimes shown as *Generate API Key*) and copy the key. It starts with `nvapi-`.
-4. Keep it somewhere safe. You will paste it into OmniRoute in the next step, and optionally into `cloud-keys.env`.
-
-**Optional second provider: OpenRouter.** Sign in at [openrouter.ai](https://openrouter.ai), open **Keys** → **Create Key** (starts with `sk-or-`). Models whose name ends in `:free` cost nothing. Having two providers means one being rate-limited does not stop Ultron.
-
-> Free tiers change. If a model disappears, pick another free one in OmniRoute; no code changes needed.
-
----
-
-## 4. OmniRoute (free model router)
-
-OmniRoute is a local OpenAI-compatible gateway. Ultron sends every chat to it, and it tries your free models in order, falling back automatically.
-
-1. Install and start it:
-
-   ```bash
-   npm install -g omniroute
-   omniroute --no-open
-   ```
-
-   On Windows, set `OMNIROUTE_SERVER_HOST=127.0.0.1` first so it only listens locally (the desktop app does this for you).
-
-2. Open the dashboard at **http://127.0.0.1:20128**.
-3. Under providers, add **NVIDIA** with your `nvapi-…` key, and **OpenRouter** with your `sk-or-…` key if you have one.
-4. Create a **combo** named exactly **`ultron-free`** and add models in this order:
-   1. an NVIDIA Nemotron model (fast "lightning"/"nano" variants first, bigger ones second)
-   2. one or two OpenRouter `:free` models
-5. Keep client API-key auth **off** for local use. Ultron calls OmniRoute from the same machine without a key.
-
-> **Keep OmniRoute's storage key stable.** OmniRoute encrypts saved provider keys. Put a fixed `STORAGE_ENCRYPTION_KEY` in `~/.omniroute/.env` (any long random string, e.g. `openssl rand -hex 32`). Without it, your saved keys become unreadable after a restart.
-
-Using a different combo name? Set `OMNIROUTE_MODELS=<name>`.
-
----
-
-## 5. Your keys file
-
-Create `~/.openjarvis/cloud-keys.env` (on Windows: `C:\Users\<you>\.openjarvis\cloud-keys.env`). The desktop app loads it at start and never logs the values. It lives outside the repo, so it can never be committed.
-
-```ini
-# Required for the cloud brain (also stored in OmniRoute)
-NVIDIA_API_KEY=nvapi-xxxxxxxx
-OPENROUTER_API_KEY=sk-or-xxxxxxxx
-
-# Optional: your name. Swapped in on THIS PC only, never sent to a cloud model.
-ULTRON_CREATOR=YourName
-
-# Optional: Telegram bot (get a token from @BotFather)
-TELEGRAM_BOT_TOKEN=
-
-# Optional: Gmail read + draft (use a Google "App password", not your real password)
-GMAIL_ADDRESS=
-GMAIL_APP_PASSWORD=
-
-# Optional: Google Calendar secret iCal URL (Calendar settings → "Secret address in iCal format")
-GOOGLE_CALENDAR_ICS=
-
-# Optional tuning
-ULTRON_HOME_CITY=
-OMNIROUTE_LOCAL_FALLBACK=qwen3.5:2b
+uv run ultron init --engine ollama --no-download --no-analytics --force
+uv run ultron doctor
 ```
 
-Then set the model in `~/.openjarvis/config.toml`:
+For the optional Rust/PyO3 extension, install the stable Rust toolchain and use:
 
-```toml
-[intelligence]
-default_model = "ultron-free"
+```bash
+uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser --group desktop-native
 ```
 
----
+**Launch the browser HUD:** `uv run ultron gui`, then open `http://localhost:5173/ultron`.
 
-## 6. Run it
-
-**Windows (desktop app with the orb):**
+**Launch the Windows orb and tray app:**
 
 ```powershell
 .venv\Scripts\pythonw.exe -m ultron.ultron_desktop --open
 ```
 
-or double-click **`Start Ultron.cmd`**. This starts OmniRoute and the Ultron server hidden, shows the tray icon and floating orb, and opens the HUD. Right-click the orb or tray icon for options (mute mic, private offline voice, quit).
+Or run `Start Ultron.cmd` from the repository root.
 
-**Any OS (server + HUD in the browser):**
-
-```bash
-uv run ultron gui
+### R — Repository Layout
+```text
+src/ultron/             Python assistant framework, CLI, engines, agents, tools and server
+frontend/               React + TypeScript HUD and Tauri desktop shell
+rust/                   Rust crates, security scanners and Python bindings
+configs/                Default and example configuration profiles
+tests/                  Python tests for framework, agents, tools, security and integrations
+docs/                   Setup guides, architecture, API, user and development documentation
+deploy/                 Platform deployment and installation scripts
+scripts/                Quick start, maintenance, security and build scripts
+assets/                 Orb, HUD and documentation media
+LICENSE, NOTICE         Apache-2.0 and required upstream attributions
+licenses/               Additional license text for individually adapted modules
 ```
 
-Then open **http://localhost:5173/ultron**.
+### S — Security
+The source includes secret/OTP/card redaction, guardrail scanners, CSRF and DNS-rebinding defenses for local routes, action logging, approval queues, capability checks and optional Docker/Podman sandbox wrappers. Read `SECURITY-ASSESSMENT.md`, `docs/architecture/security.md` and `NOTICE`. The security assessment is a project-authored review, not an independent certification. Keep the server on loopback and review each permission before enabling PC-control or email actions.
 
-**Talk to it:** say **"Ultron"**, then your question. Or click the core in the HUD.
+### T — Telegram and Channels
+An optional Telegram bot supports text and voice-note exchanges and is designed to restrict use to the configured chat. The wider framework includes optional channel adapters. Each integration requires its own credentials and dependencies; do not commit bot tokens, OAuth secrets, app passwords or webhook credentials.
 
-> Only one listener runs at a time. While the HUD's mic is on, the floating orb pauses itself so you are not answered twice. Turn the HUD mic off (or close it) and the orb resumes within ~8 seconds.
+### U — Ultron Assistant Runtime
+The desktop orb, browser HUD, CLI and API are interfaces to the same assistant runtime. The runtime combines prompt/context assembly, model selection, agent loops, memory retrieval, typed tools, safety checks and action approvals. The imported OpenUltron tree contains the existing implementation; this repository is a configured clone and a curated extension, not a newly written replacement backend.
 
----
+### V — Voice Pipeline
+The documented pipeline combines an offline "Ultron" wake word, faster-whisper speech-to-text, voice output through Edge neural TTS or local speech options, and a visible listening/thinking/speaking state in the orb/HUD. Morning-digest audio metadata is attached to the individual streamed response that produced it; the HUD loads the protected audio through the authenticated API transport and releases its temporary object URL on cleanup. Microphone use must be initiated through the desktop/HUD permission flow. Only one listener should be active at a time to avoid duplicate responses.
 
-## Troubleshooting
+### W — Web HUD and Live Events
+The browser UI provides streaming chat, live transcripts, orb states, tool cards, approval notifications and system dashboards. The server uses local HTTP/WebSocket or streaming event bridges to synchronize the HUD and desktop runtime. The frontend development server defaults to local use; do not publish it as a public endpoint without a separate deployment security review.
 
-| Symptom | Fix |
-|---|---|
-| Orb doesn't react to "Ultron" | A HUD tab is listening (see the note above), or the wrong mic is picked. Check `~/.openjarvis/desktop.log` for `Listening on …` and `Wake check:` lines. |
-| "Network error" opening the HUD | Vite listens on `localhost` (IPv6 on some PCs). Use `http://localhost:5173`, not `127.0.0.1`. |
-| Empty replies from Nemotron | Leave `OMNIROUTE_REASONING` unset (default `none`). Reasoning mode spends the whole reply on hidden thinking. |
-| Provider keys "expired" after restart | Set a fixed `STORAGE_ENCRYPTION_KEY` in `~/.omniroute/.env` and re-enter the keys once. |
-| Slow first local reply | Normal: the model loads into memory once (10–20 s), then stays warm. |
-| `ultron gui` won't start after an update | Close any open `ultron chat` window (it locks `ultron.exe`) and run `uv sync` again. |
+### X — eXtensibility
+The framework uses registries and common contracts for agents, tools, inference engines, memory backends, skills, connectors and channels. MCP and agent-to-agent protocols are available in the source tree. New integrations should use explicit schemas, least-privilege capabilities, bounded timeouts, test coverage and a documented data boundary.
 
-Logs: `~/.openjarvis/desktop.log` (orb) and `~/.openjarvis/server.log` (server).
+### Y — Your Settings and Secrets
+Persistent memory, user profile and agent-authored skill text files are read and written as UTF-8 so non-ASCII names and content remain portable across Windows, macOS and Linux. Keep user configuration outside the repository:
+- `~/.openjarvis/config.toml` — model, agent, tools and runtime settings.
+- `~/.openjarvis/cloud-keys.env` — optional provider and channel credentials.
+- `~/.omniroute/.env` — optional OmniRoute encryption key and local settings.
 
----
+Do not paste secrets into source files, issues, chat logs or screenshots. Restart the relevant service after changing configuration.
 
-## Privacy and security
+### Z — Zero-Loss Migration and Provenance
+The destination began as an exact full-history import of OpenUltron commit `f54576a7faf7d7307f8eebf756cbeaf3ea203289` (41 commits, 2,520 tree entries at import time). Its Apache-2.0 license and upstream NOTICE are retained. A camera-free gesture classifier has been adapted from the MIT-licensed JARVIS Ultra project with its own license text and attribution.
 
-- **Local by default.** Telemetry, leaderboard uploads and update pings from upstream are disabled. The only data that leaves your PC is the chat you send to the cloud model, and you can go fully local.
-- **Secrets are redacted** (API keys, OTPs, card numbers) from tool results before anything reaches a cloud model.
-- **Your name stays local.** The creator name is inserted on your PC after the reply comes back.
-- **Side effects need your "yes".** Sending email, power actions, moving files and similar are held until you confirm.
-- **Localhost only,** with Origin + Host checks on every Ultron route (CSRF and DNS-rebinding protection).
-- Screen reading uses a **local** vision model; screenshots never leave the machine.
-
-Full write-up: [SECURITY-ASSESSMENT.md](SECURITY-ASSESSMENT.md). Found a vulnerability? Please open a private security advisory on GitHub instead of a public issue.
+Other candidate projects were reviewed for overlap, quality and licensing. A few Apache-2.0 fixes from the older OpenJarvis-Mark-90 fork (authenticated audio, streamed digest metadata, UTF-8 persistence and regression tests) have been adapted on top of the newer OpenUltron base. See `docs/migration/SOURCE_INTEGRATION.md`. No source repository should be deleted until the destination build, tests, provenance and a backup are verified.
 
 ---
 
-## The framework underneath
-
-Everything from OpenJarvis is still available through the `ultron` CLI:
+## Run, Test and Contribute
 
 ```bash
-uv run ultron                     # chat in the terminal
-uv run ultron init --preset deep-research --force
-uv run ultron ask "Summarize this repo"
-uv run ultron doctor              # check your setup
-```
+uv run ultron doctor
+uv run ultron
+uv run ultron serve --host 127.0.0.1 --port 8000
 
-Presets (`morning-digest-*`, `deep-research`, `code-assistant`, `scheduled-monitor`, `chat-simple`), skills, memory, agents and evals are documented in [`docs/`](docs/).
-
-## Contributing
-
-```bash
+# Python tests (development extras)
 uv sync --extra dev
 uv run pytest tests/ -q
+
+# HUD tests
+cd frontend
+npm test
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Good first contributions: new wake-word variants, more instant commands, macOS/Linux support for the desktop orb, translations, new voices.
+For installation details, platform-specific notes, integrations and development guidance, use the linked documents in `docs/`. The full imported OpenUltron history is preserved in this repository.
 
-## Roadmap
+## Source and License
 
-- [ ] One-click Windows installer
-- [ ] macOS + Linux desktop orb
-- [ ] Custom wake words from the settings drawer
-- [ ] Ultron logo and artwork (the image assets still carry upstream branding)
-- [ ] More free providers in the default OmniRoute combo
+This repository is based on OpenUltron and OpenJarvis. The original Apache-2.0 LICENSE and NOTICE are retained. The gesture-classifier adaptation carries a separate MIT notice. Do not assume every component in a future integration shares one license; check the provenance ledger before redistributing or commercializing.
 
-## FAQ
-
-**Is it really free?** Yes. NVIDIA and OpenRouter both offer free, rate-limited tiers, and Ollama is free and fully local. You never need a credit card to run Ultron.
-
-**Does it need a GPU?** No. Speech-to-text runs on the CPU. A 4 GB GPU makes the local fallback model faster; without one, Ollama runs on the CPU.
-
-**Is my voice sent to the cloud?** No. The wake word and speech-to-text run locally. Only the text of your question goes to the cloud model, and only if you configured one.
-
-**Why "Ultron"?** A villain-red take on the personal assistant. The `openjarvis` import name is kept so upstream updates still merge cleanly.
-
----
-
-<div align="center">
-
-**If Ultron is useful to you, a ⭐ helps other people find it.**
-
-[![Star History](https://api.star-history.com/svg?repos=codeWithNitish01/OpenUltron&type=Date)](https://star-history.com/#codeWithNitish01/OpenUltron&Date)
-
-</div>
-
----
-
-## Support Ultron
-
-Ultron is free and always will be. If it saves you time and you'd like to say thanks, you can send a tip in **USDT on the Ethereum network (ERC-20)**:
-
-<div align="center">
-
-<img src="assets/donate-usdt-erc20.png" alt="QR code for the USDT (ERC-20) donation address" width="200">
-
-`0x0FCC9898c5b9a3AC2961a05bAcd983405F3Bc584`
-
-</div>
-
-> **Send only USDT or ETH on the Ethereum network (ERC-20) to this address.** Tokens sent on another network (Tron/TRC-20, BNB Chain/BEP-20, and so on) can't be recovered. A ⭐ is just as welcome.
-
----
-
-## Credits: OpenJarvis
-
-Open Ultron would not exist without **[OpenJarvis](https://github.com/open-jarvis/OpenJarvis)**, created and owned by the **[open-jarvis](https://github.com/open-jarvis)** organization and developed at Stanford's **[Hazy Research](https://hazyresearch.stanford.edu/)** and **[Scaling Intelligence Lab](https://scalingintelligence.stanford.edu/)** ([Stanford SAIL](https://ai.stanford.edu/)), as part of the [Intelligence Per Watt](https://www.intelligence-per-watt.ai/) research initiative.
-
-**OpenJarvis authors:** Jon Saad-Falcon, Avanika Narayan, Robby Manihani, Tanvir Bhathal, Herumb Shandilya, Hakki Orhun Akengin, Gabriel Bo, Andrew Park, Matthew Hart, Caia Costello, Chuan Li, Christopher Ré and Azalia Mirhoseini.
-
-**What comes from OpenJarvis:** the framework itself: the engine layer (Ollama, vLLM, cloud engines), agents, tools and registries, memory and storage backends, skills, connectors, channels, presets, the eval suite, the learning loop, the Rust security crates, the CLI and the base web/desktop UI.
-
-**What Open Ultron adds:** the voice assistant layer: desktop orb and tray app, offline "Ultron" wake word, the holographic HUD, the OmniRoute free-model engine with local fallback, the assistant brain and its tools (PC, browser, desktop control, reminders, calendar, Gmail, screen reading), the Ultron voice, Telegram voice notes, secret redaction for assistant tool output, and telemetry removal.
-
-Open Ultron is a derivative work used under the [Apache License 2.0](LICENSE); the original copyright notice is kept and attribution is in [NOTICE](NOTICE). Project site: [openjarvis.stanford.edu](https://openjarvis.stanford.edu/). If you use the framework in research, please cite the original paper:
-
-```bibtex
-@misc{saadfalcon2026openjarvispersonalaipersonal,
-      title={OpenJarvis: Personal AI, On Personal Devices},
-      author={Jon Saad-Falcon and Avanika Narayan and Robby Manihani and Tanvir Bhathal and Herumb Shandilya and Hakki Orhun Akengin and Gabriel Bo and Andrew Park and Matthew Hart and Caia Costello and Chuan Li and Christopher Ré and Azalia Mirhoseini},
-      year={2026},
-      eprint={2605.17172},
-      archivePrefix={arXiv},
-      primaryClass={cs.LG},
-      url={https://arxiv.org/abs/2605.17172},
-}
-```
-
-Ultron is an independent project and is not affiliated with or endorsed by the OpenJarvis authors, NVIDIA, OpenRouter or OmniRoute.
-
-## License
-
-[Apache 2.0](LICENSE)
+The distribution/import names `openjarvis`, `ultron` and `openjarvis_rust` remain in place where required for upstream compatibility. The product/repository identity is **ULTRON MARK 90**.

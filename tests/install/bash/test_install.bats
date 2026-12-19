@@ -248,6 +248,34 @@ IDEOF
     grep -q "clone" "$GIT_STUB_LOG"
 }
 
+
+@test "uv in the user install directory is found when install_uv step is already complete" {
+    mkdir -p "$FAKE_HOME/.local/bin" "$OPENJARVIS_HOME/.state"
+    cp "$PER_TEST_STUBS/uv" "$FAKE_HOME/.local/bin/uv"
+    chmod +x "$FAKE_HOME/.local/bin/uv"
+
+    cat > "$OPENJARVIS_HOME/.state/install-state.json" <<'JSON'
+{
+  "install_uv": true,
+  "clone_repo": true,
+  "copy_scripts": true,
+  "editable_install": true,
+  "install_ollama": true,
+  "start_ollama": true,
+  "pull_default_model": true,
+  "write_config": true,
+  "install_symlinks": true,
+  "ensure_path": true,
+  "detach_bg_orchestrator": true,
+  "wsl": false
+}
+JSON
+
+    PATH="/usr/bin:/bin" run bash "$SCRIPT" --no-bg-orchestrator --minimal --no-analytics
+    [ "$status" -eq 0 ]
+    grep -q '^venv --python 3.11' "$UV_STUB_LOG"
+}
+
 @test "creates ultron symlink in ~/.local/bin" {
     run bash "$SCRIPT" --no-bg-orchestrator
     [ "$status" -eq 0 ]

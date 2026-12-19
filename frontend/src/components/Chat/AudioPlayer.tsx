@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { Play, Pause, Volume2 } from 'lucide-react';
+import { loadAudioSource } from '../../lib/authenticated-audio';
 
 interface AudioPlayerProps {
   src: string;
@@ -11,22 +12,46 @@ function formatTime(seconds: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
+function isCallerOwnedUrl(src: string): boolean {
+  return src.startsWith('blob:') || src.startsWith('data:');
+}
+
 export function AudioPlayer({ src }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [audioSrc, setAudioSrc] = useState<string | undefined>(
+    () => (isCallerOwnedUrl(src) ? src : undefined),
+  );
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
+  // Protected audio endpoints need the same API authorization header as JSON
+  // requests. The helper owns and revokes only the blob URL it creates.
+  useEffect(() => {
+    setAudioSrc(isCallerOwnedUrl(src) ? src : undefined);
+    setLoadError(null);
+    const dispose = loadAudioSource(
+      src,
+      (url) => setAudioSrc(url),
+      (message) => setLoadError(message),
+    );
+    return () => dispose();
+  }, [src]);
+
   const toggle = useCallback(() => {
     const el = audioRef.current;
-    if (!el) return;
+    if (!el || !audioSrc) return;
     if (playing) {
       el.pause();
+      setPlaying(false);
     } else {
-      el.play();
+      void el.play().then(
+        () => setPlaying(true),
+        () => setPlaying(false),
+      );
     }
-    setPlaying(!playing);
-  }, [playing]);
+  }, [audioSrc, playing]);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -38,14 +63,17 @@ export function AudioPlayer({ src }: AudioPlayerProps) {
       setPlaying(false);
       setCurrentTime(0);
     };
+    const onPause = () => setPlaying(false);
 
     el.addEventListener('timeupdate', onTime);
     el.addEventListener('loadedmetadata', onMeta);
     el.addEventListener('ended', onEnded);
+    el.addEventListener('pause', onPause);
     return () => {
       el.removeEventListener('timeupdate', onTime);
       el.removeEventListener('loadedmetadata', onMeta);
       el.removeEventListener('ended', onEnded);
+      el.removeEventListener('pause', onPause);
     };
   }, []);
 
@@ -55,7 +83,7 @@ export function AudioPlayer({ src }: AudioPlayerProps) {
     const el = audioRef.current;
     if (!el || !duration) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const pct = (e.clientX - rect.left) / rect.width;
+    const pct = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     el.currentTime = pct * duration;
   };
 
@@ -67,15 +95,18 @@ export function AudioPlayer({ src }: AudioPlayerProps) {
         border: '1px solid var(--color-border)',
       }}
     >
-      <audio ref={audioRef} src={src} preload="metadata" />
+      <audio ref={audioRef} src={audioSrc} preload="metadata" />
 
       <button
+        type="button"
         onClick={toggle}
-        className="flex items-center justify-center w-9 h-9 rounded-full transition-colors shrink-0"
+        disabled={!audioSrc}
+        aria-label={playing ? 'Pause morning digest audio' : 'Play morning digest audio'}
+        className="flex items-center justify-center w-9 h-9 rounded-full transition-colors shrink-0 disabled:opacity-50"
         style={{
           background: 'var(--color-accent)',
           color: 'var(--color-on-accent)',
-          cursor: 'pointer',
+          cursor: audioSrc ? 'pointer' : 'not-allowed',
         }}
       >
         {playing ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
@@ -113,6 +144,11 @@ export function AudioPlayer({ src }: AudioPlayerProps) {
           <span>{formatTime(currentTime)}</span>
           <span>{duration > 0 ? formatTime(duration) : '--:--'}</span>
         </div>
+        {loadError && (
+          <span className="text-xs" style={{ color: 'var(--color-danger)' }} role="status">
+            Audio could not be loaded: {loadError}
+          </span>
+        )}
       </div>
     </div>
   );

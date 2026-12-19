@@ -2,7 +2,9 @@
 # install.sh — Ultron curl-pipe-bash installer.
 #
 # Usage:
-#   curl -fsSL https://codeWithNitish01.github.io/OpenUltron/install.sh | bash
+#   git clone https://github.com/cypherpheonix07-lang/Ultron-Mark-90.git
+cd Ultron-Mark-90
+bash scripts/install/install.sh
 #
 # Flags (only used in tests / power users):
 #   --no-bg-orchestrator   Skip the detached background orchestrator
@@ -13,7 +15,7 @@
 #
 # Environment overrides:
 #   OPENJARVIS_HOME        Install dir (default: $HOME/.openjarvis)
-#   OPENJARVIS_REPO_URL    git repo URL (default: https://github.com/codeWithNitish01/OpenUltron.git)
+#   OPENJARVIS_REPO_URL    git repo URL (default: https://github.com/cypherpheonix07-lang/Ultron-Mark-90.git)
 #   OPENJARVIS_FORCE_WSL   Set 1 to force WSL detection (testing)
 
 set -euo pipefail
@@ -60,13 +62,15 @@ Ultron runs on Windows via WSL2. Two paths:
 
      Open the Ubuntu shell that gets installed, then re-run:
 
-       curl -fsSL https://codeWithNitish01.github.io/OpenUltron/install.sh | bash
+       git clone https://github.com/cypherpheonix07-lang/Ultron-Mark-90.git
+cd Ultron-Mark-90
+bash scripts/install/install.sh
 
   2. Desktop app — download the .exe from the Releases page:
-     https://github.com/codeWithNitish01/OpenUltron/releases
+     https://github.com/cypherpheonix07-lang/Ultron-Mark-90/releases
 
 See the WSL2 install guide for the full walkthrough:
-  https://codeWithNitish01.github.io/OpenUltron/getting-started/wsl2/
+  https://github.com/cypherpheonix07-lang/Ultron-Mark-90/blob/main/docs/getting-started/wsl2.md
 EOF
         exit 1
         ;;
@@ -149,7 +153,7 @@ bootstrap_linux_tool() {
         cat >&2 <<EOF
 install.sh: '$tool' is not installed, and we need sudo to install it via
 the system package manager — but sudo would prompt for a password and
-stdin is occupied by the curl pipe.
+stdin is not available for an interactive sudo password prompt.
 
 Two ways forward:
 
@@ -159,7 +163,9 @@ Two ways forward:
        Arch:          sudo pacman -S $tool
 
   2. Pre-authenticate sudo before piping (caches credentials for 5 min):
-       sudo -v && curl -fsSL https://codeWithNitish01.github.io/OpenUltron/install.sh | bash
+       sudo -v && git clone https://github.com/cypherpheonix07-lang/Ultron-Mark-90.git
+cd Ultron-Mark-90
+bash scripts/install/install.sh
 EOF
         exit 1
     fi
@@ -225,12 +231,12 @@ fi
 # databases, caches, logs) under a single root so it never clutters $HOME
 # beyond one directory. Relocate it by exporting OPENJARVIS_HOME before
 # running the installer, e.g.:
-#     OPENJARVIS_HOME=~/apps/openjarvis curl ... | bash
+#     OPENJARVIS_HOME=~/apps/openjarvis bash scripts/install/install.sh
 # The Python runtime honors the same override (and, when OPENJARVIS_HOME is
 # unset, $XDG_DATA_HOME/openjarvis if XDG_DATA_HOME is set). With nothing set
 # the root is ~/.openjarvis, so existing installs are untouched.
 OPENJARVIS_HOME="${OPENJARVIS_HOME:-$HOME/.openjarvis}"
-OPENJARVIS_REPO_URL="${OPENJARVIS_REPO_URL:-https://github.com/codeWithNitish01/OpenUltron.git}"
+OPENJARVIS_REPO_URL="${OPENJARVIS_REPO_URL:-https://github.com/cypherpheonix07-lang/Ultron-Mark-90.git}"
 SRC_DIR="$OPENJARVIS_HOME/src"
 VENV_DIR="$OPENJARVIS_HOME/.venv"
 STATE_DIR="$OPENJARVIS_HOME/.state"
@@ -282,7 +288,7 @@ Help improve Ultron by sharing optional install and usage statistics.
 Data includes installation and feature usage, timings, token counts, error
 categories, environment metadata, and a random installation ID.
 Recipient: the Ultron team's PostHog analytics endpoint.
-Privacy details: https://codeWithNitish01.github.io/OpenUltron/telemetry/
+Privacy details: https://github.com/cypherpheonix07-lang/Ultron-Mark-90/blob/main/docs/telemetry.md
 You can disable sharing later: ultron config set analytics.enabled false
 (then restart the server and reload the app).
 Declining does not change Ultron functionality.
@@ -765,6 +771,11 @@ PYEOF
 }
 
 # ---- run ----
+# uv installs its executable under ~/.local/bin or ~/.cargo/bin on Unix.
+# Add both directories unconditionally: the install_uv state step may be
+# skipped on reruns, but later stages still need to resolve the uv command.
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+
 echo "Ultron installer"
 echo "  install dir: $OPENJARVIS_HOME"
 echo "  WSL2:        $WSL"
