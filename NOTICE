@@ -22,3 +22,16 @@ head scan by Lee Perry-Smith (Infinite Realities), licensed under Creative
 Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/), loaded
 from the three.js examples; it is reshaped into a featureless form.
 three.js is (c) the three.js authors, MIT License.
+
+ULTRON MARK 90 reconfiguration:
+The complete OpenUltron Git history was imported from the user's OpenUltron
+repository at commit f54576a7faf7d7307f8eebf756cbeaf3ea203289. The original
+Apache-2.0 LICENSE and this NOTICE are retained.
+
+JARVIS-ULTRA-AI-VERSION gesture classifier adaptation:
+Upstream path: packages/core/src/jarvis_core/multimodal/gesture_inference.py
+Upstream commit: ba509ed86ebec5c288333fa4e4bf84325498947a
+Copyright (c) 2023 rajkishorbgp.
+The adapted camera-independent landmark classifier is in
+src/ultron/vision/gesture_classifier.py. Its MIT license is in
+licenses/JARVIS-ULTRA-MIT.txt.
