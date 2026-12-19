@@ -7,7 +7,7 @@ VENV="$OPENJARVIS_HOME/.venv"
 
 if [[ ! -d "$VENV" ]]; then
     echo "ultron: venv not found at $VENV" >&2
-    echo "Re-run the installer: curl -fsSL https://codeWithNitish01.github.io/OpenUltron/install.sh | bash" >&2
+    echo "Clone the private ULTRON MARK 90 repository and run: bash scripts/install/install.sh" >&2
     exit 1
 fi
 
