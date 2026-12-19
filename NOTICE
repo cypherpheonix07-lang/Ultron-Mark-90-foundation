@@ -35,3 +35,25 @@ Copyright (c) 2023 rajkishorbgp.
 The adapted camera-independent landmark classifier is in
 src/ultron/vision/gesture_classifier.py. Its MIT license is in
 licenses/JARVIS-ULTRA-MIT.txt.
+
+OPENJARVIS-MARK-90 APACHE-2.0 ADAPTATIONS
+The following focused improvements were adapted from
+https://github.com/cypherpheonix07-lang/OpenJarvis-Mark-90
+(source commit ac4feda0e65def8d935758cc475bb44995b65ebb), under its
+Apache-2.0 license, retaining the upstream copyright and license notice:
+
+- frontend/src/lib/authenticated-audio.ts and regression tests:
+  authenticated API audio fetch, caller-owned URL handling, abort and cleanup.
+- frontend/src/components/Chat/AudioPlayer.test.tsx:
+  audio-player rendering regression tests.
+- src/ultron/server/routes.py and tests/server/test_stream_audio_metadata.py:
+  per-response audio metadata is carried on the terminal streaming chunk.
+- src/ultron/tools/memory_manage.py, user_profile_manage.py and
+  skill_manage.py, with tests/tools/test_text_file_tools_utf8.py:
+  persistent text is explicitly read and written as UTF-8.
+- rust/crates/ultron-security/tests/url_origin.rs:
+  regression checks for nested blob-origin parsing and the patched url crate.
+
+The full OpenJarvis-Mark-90 framework tree was not copied over the newer
+OpenUltron base. Its shared architecture is already inherited; only these
+distinct, reviewed improvements are incorporated.

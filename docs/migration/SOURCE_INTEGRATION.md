@@ -21,7 +21,7 @@ OpenUltron itself is built on OpenJarvis. The inherited OpenJarvis agent, engine
 | Candidate | License / provenance result | Integration decision |
 |---|---|---|
 | OpenUltron | Apache-2.0; complete source and 41-commit history imported | **Base codebase.** Retain the full source, tests, UI, desktop shell, Rust crates, docs, LICENSE and NOTICE. |
-| OpenJarvis-Mark-90 | Apache-2.0; overlapping OpenJarvis-derived implementation | **No duplicate copy.** Its common framework layer is already inherited by OpenUltron. Distinct features are reviewed separately before any future import. |
+| OpenJarvis-Mark-90 | Apache-2.0; older OpenJarvis-derived implementation | **Focused improvements adapted:** authenticated audio loading and cleanup, per-response SSE audio metadata and tests, explicit UTF-8 persistence for memory/profile/skills and tests, plus URL-origin security regressions. The older full framework tree was not copied over newer OpenUltron. See NOTICE. |
 | Jarvis-Mark-52 | CC BY-NC 4.0 | **Not copied.** It contains useful concepts but also a monolithic assistant, partial process isolation and security-sensitive dashboard code. A non-commercial restriction would also need to remain explicit for any future component. |
 | JARVIS-ULTRA-AI-VERSION | MIT; upstream gesture file authored by rajkishorbgp | **Narrow adaptation included.** Landmark classification has been separated from camera capture, with a dedicated MIT license file and attribution. The upstream command executor and partial plugin process wrapper were not imported. |
 | stark-ai-companion | No root license file found during review | **No source code copied.** Multi-specialist role ideas are mapped to existing OpenUltron agent/security modules in documentation only. |
