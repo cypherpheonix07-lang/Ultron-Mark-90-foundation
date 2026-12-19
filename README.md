@@ -23,7 +23,7 @@ The `ultron` CLI supports interactive chat, model and agent selection, tool-enab
 The Windows desktop assistant includes a tray process and a floating neural orb. The Tauri frontend provides a native desktop window and settings surface. The full orb and PC-control experience is documented for Windows 10/11; the browser HUD, CLI and server are also designed to run on macOS and Linux. Native packaging and hardware-specific behavior must be tested on the machine where they will be used.
 
 ### E — Execution, Approvals and Tools
-The tool system includes browser, file, clipboard, media, PC-control, reminders, calendar, email-draft, weather, search, memory and other adapters. Side-effecting actions are designed to pass approval gates before execution. Tool execution also has typed schemas, capability checks, timeouts and output limits. Do not disable confirmation gates for convenience.
+The tool system includes browser, file, clipboard, media, PC-control, reminders, calendar, email-draft, weather, search, memory and other adapters. Side-effecting actions are designed to pass approval gates before execution. Tool execution also has typed schemas, capability checks, timeouts and output limits. Digest audio is fetched through the authenticated API helper, and object URLs are cleaned up when the player unmounts. Do not disable confirmation gates for convenience.
 
 ### F — Frontend
 The HUD lives in `frontend/` and uses React 19, TypeScript, Vite, Tailwind CSS, Motion, Zustand, Recharts and Lucide React. It includes chat, streaming, audio playback, microphone controls, settings, dashboards, memory browsing, agent panels and the visual orb. The package lockfile is committed; use `npm ci` for repeatable setup.
@@ -123,7 +123,7 @@ An optional Telegram bot supports text and voice-note exchanges and is designed 
 The desktop orb, browser HUD, CLI and API are interfaces to the same assistant runtime. The runtime combines prompt/context assembly, model selection, agent loops, memory retrieval, typed tools, safety checks and action approvals. The imported OpenUltron tree contains the existing implementation; this repository is a configured clone and a curated extension, not a newly written replacement backend.
 
 ### V — Voice Pipeline
-The documented pipeline combines an offline "Ultron" wake word, faster-whisper speech-to-text, voice output through Edge neural TTS or local speech options, and a visible listening/thinking/speaking state in the orb/HUD. Microphone use must be initiated through the desktop/HUD permission flow. Only one listener should be active at a time to avoid duplicate responses.
+The documented pipeline combines an offline "Ultron" wake word, faster-whisper speech-to-text, voice output through Edge neural TTS or local speech options, and a visible listening/thinking/speaking state in the orb/HUD. Morning-digest audio metadata is attached to the individual streamed response that produced it; the HUD loads the protected audio through the authenticated API transport and releases its temporary object URL on cleanup. Microphone use must be initiated through the desktop/HUD permission flow. Only one listener should be active at a time to avoid duplicate responses.
 
 ### W — Web HUD and Live Events
 The browser UI provides streaming chat, live transcripts, orb states, tool cards, approval notifications and system dashboards. The server uses local HTTP/WebSocket or streaming event bridges to synchronize the HUD and desktop runtime. The frontend development server defaults to local use; do not publish it as a public endpoint without a separate deployment security review.
@@ -132,7 +132,7 @@ The browser UI provides streaming chat, live transcripts, orb states, tool cards
 The framework uses registries and common contracts for agents, tools, inference engines, memory backends, skills, connectors and channels. MCP and agent-to-agent protocols are available in the source tree. New integrations should use explicit schemas, least-privilege capabilities, bounded timeouts, test coverage and a documented data boundary.
 
 ### Y — Your Settings and Secrets
-Keep user configuration outside the repository:
+Persistent memory, user profile and agent-authored skill text files are read and written as UTF-8 so non-ASCII names and content remain portable across Windows, macOS and Linux. Keep user configuration outside the repository:
 - `~/.openjarvis/config.toml` — model, agent, tools and runtime settings.
 - `~/.openjarvis/cloud-keys.env` — optional provider and channel credentials.
 - `~/.omniroute/.env` — optional OmniRoute encryption key and local settings.
@@ -142,7 +142,7 @@ Do not paste secrets into source files, issues, chat logs or screenshots. Restar
 ### Z — Zero-Loss Migration and Provenance
 The destination began as an exact full-history import of OpenUltron commit `f54576a7faf7d7307f8eebf756cbeaf3ea203289` (41 commits, 2,520 tree entries at import time). Its Apache-2.0 license and upstream NOTICE are retained. A camera-free gesture classifier has been adapted from the MIT-licensed JARVIS Ultra project with its own license text and attribution.
 
-Other candidate projects were reviewed for overlap, quality and licensing. See `docs/migration/SOURCE_INTEGRATION.md`. No source repository should be deleted until the destination build, tests, provenance and a backup are verified.
+Other candidate projects were reviewed for overlap, quality and licensing. A few Apache-2.0 fixes from the older OpenJarvis-Mark-90 fork (authenticated audio, streamed digest metadata, UTF-8 persistence and regression tests) have been adapted on top of the newer OpenUltron base. See `docs/migration/SOURCE_INTEGRATION.md`. No source repository should be deleted until the destination build, tests, provenance and a backup are verified.
 
 ---
 
