@@ -7,7 +7,7 @@ search:
 
 # PC Voice Assistant & Agent-Driven Setup
 
-This guide provides the official, self-contained setup path for running OpenUltron's PC voice assistant (desktop orb, wake word, speech-to-text, text-to-speech, and HUD). Every step uses non-interactive commands so both developers and automated setup agents can execute them directly from this repository without relying on third-party setup guides.
+This guide provides the official, self-contained setup path for running ULTRON MARK 90's PC voice assistant (desktop orb, wake word, speech-to-text, text-to-speech, and HUD). Every step uses non-interactive commands so both developers and automated setup agents can execute them directly from this repository without relying on third-party setup guides.
 
 ---
 
@@ -27,8 +27,8 @@ This guide provides the official, self-contained setup path for running OpenUltr
 ## 1. Clone the repository
 
 ```bash
-git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd OpenUltron
+git clone https://github.com/codeWithNitish01/ULTRON MARK 90.git
+cd ULTRON MARK 90
 ```
 
 ---
