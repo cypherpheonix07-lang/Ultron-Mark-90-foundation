@@ -771,6 +771,11 @@ PYEOF
 }
 
 # ---- run ----
+# uv installs its executable under ~/.local/bin or ~/.cargo/bin on Unix.
+# Add both directories unconditionally: the install_uv state step may be
+# skipped on reruns, but later stages still need to resolve the uv command.
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+
 echo "Ultron installer"
 echo "  install dir: $OPENJARVIS_HOME"
 echo "  WSL2:        $WSL"
